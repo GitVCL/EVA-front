@@ -1,20 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppLayout from '../components/AppLayout';
-import Card from '../components/Card';
 import Button from '../components/Button';
 import Badge from '../components/Badge';
-import { Layers, CalendarPlus, Sparkles, ArrowRight, Clock, Users, Star } from 'lucide-react';
-import { listClassesApi, listAvailableSchedulesApi } from '../api/backend';
-import type { Class, Schedule } from '../types';
+import Card from '../components/Card';
+import { useAuth } from '../contexts/AuthContext';
+import {
+  Layers,
+  Handshake,
+  UserCog,
+  CalendarCheck,
+  Clock,
+  BellRing,
+  ArrowRight,
+  Sparkles,
+  Link2,
+} from 'lucide-react';
 
-const Feature: React.FC<{ icon: React.ReactNode; title: string; desc: string; tone?: 'primary' | 'neutral' }> = ({
-  icon, title, desc, tone = 'neutral',
-}) => (
+const Feature: React.FC<{ icon: React.ReactNode; title: string; desc: string }> = ({ icon, title, desc }) => (
   <div className="flex gap-3 p-3 rounded-2xl bg-bg-elev/40 border border-border/50">
-    <div className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center ${
-      tone === 'primary' ? 'bg-primary text-bg' : 'bg-primary/10 text-primary'
-    }`}>
+    <div className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center bg-primary/10 text-primary">
       {icon}
     </div>
     <div className="flex-1 min-w-0">
@@ -26,132 +30,116 @@ const Feature: React.FC<{ icon: React.ReactNode; title: string; desc: string; to
 
 const HomePage: React.FC = () => {
   const nav = useNavigate();
-  const [classes, setClasses] = useState<Class[]>([]);
-  const [nextCount, setNextCount] = useState<number>(0);
+  const { user } = useAuth();
 
+  // Quem já está logado vai direto para a sua área.
   useEffect(() => {
-    (async () => {
-      const [c, s] = await Promise.all([
-        listClassesApi(false),
-        listAvailableSchedulesApi(),
-      ]);
-      if (c.ok && c.data) setClasses(c.data);
-      if (s.ok && s.data) setNextCount(s.data.length);
-    })();
-  }, []);
+    if (!user) return;
+    if (user.role === 'colaborador' || user.role === 'super') nav('/colaborador', { replace: true });
+    else if (user.role === 'user') nav('/assinatura', { replace: true });
+    else if (user.role === 'admin') nav('/dashboard', { replace: true });
+  }, [user, nav]);
 
   return (
-    <AppLayout variant="public">
-      <div className="w-full px-4 pt-4 pb-4 flex flex-col gap-5">
-        {/* Hero */}
-        <Card variant="elevated" padding="lg" className="overflow-hidden relative">
-          <div className="absolute -top-12 -right-12 w-44 h-44 bg-primary/10 rounded-full blur-3xl" />
+    <div className="min-h-[100dvh] w-full flex flex-col bg-bg text-text">
+      <div className="w-full max-w-[520px] mx-auto px-5 flex flex-col flex-1 safe-top safe-bottom">
+        {/* Marca */}
+        <div className="flex items-center gap-2 pt-8 pb-6">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center font-black text-bg text-lg shadow-lg shadow-primary/20">
+            A
+          </div>
+          <div className="flex flex-col leading-tight">
+            <span className="font-bold text-base tracking-tight">Agendapp</span>
+            <span className="text-[11px] text-text-muted -mt-0.5">Agendamento online</span>
+          </div>
+        </div>
+
+        {/* Apresentação */}
+        <div className="relative overflow-hidden rounded-2xl border border-border-light bg-bg-elev shadow-xl shadow-black/40 p-5">
+          <div className="absolute -top-12 -right-12 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
           <div className="relative">
-            <Badge variant="primary"><Sparkles className="w-3.5 h-3.5" /> Novos horários toda semana</Badge>
+            <Badge variant="primary">
+              <Sparkles className="w-3.5 h-3.5" /> Sistema de agendamento
+            </Badge>
             <h1 className="mt-3 text-3xl font-black tracking-tight leading-[1.1]">
-              Agende seu horário em <span className="text-primary">segundos</span>.
+              Agende, organize e receba — em <span className="text-primary">um só lugar</span>.
             </h1>
             <p className="mt-2 text-sm text-text-dim leading-relaxed">
-              Escolha o serviço, a data e o horário. Simples, rápido e em 1 minuto.
+              Cadastre seus serviços, disponibilize horários e receba seus clientes por um link
+              próprio. Você acompanha cada agendamento e recebe aviso quando alguém solicita.
             </p>
-            <div className="flex items-center gap-3 mt-4 text-xs text-text-muted">
-              <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-primary fill-primary/10" /> <b className="text-text">Agendamento</b> online</span>
-              <span className="w-1 h-1 rounded-full bg-text-muted" />
-              <span className="flex items-center gap-1.5"><Users className="w-4 h-4" /> Confirmação imediata</span>
-            </div>
+          </div>
+        </div>
+
+        {/* Recursos */}
+        <div className="mt-5">
+          <h2 className="font-bold text-sm text-text-dim uppercase tracking-wider mb-2.5">O que dá pra fazer</h2>
+          <div className="flex flex-col gap-2">
+            <Feature
+              icon={<Layers className="w-5 h-5" />}
+              title="Serviços e horários"
+              desc="Monte seu catálogo de serviços e defina os horários disponíveis."
+            />
+            <Feature
+              icon={<CalendarCheck className="w-5 h-5" />}
+              title="Agendamento online"
+              desc="Seu cliente escolhe o serviço, a data e a hora, sem precisar baixar nada."
+            />
+            <Feature
+              icon={<BellRing className="w-5 h-5" />}
+              title="Avisos e confirmação"
+              desc="Receba um e-mail quando alguém solicitar e confirme o agendamento com 1 toque."
+            />
+            <Feature
+              icon={<Link2 className="w-5 h-5" />}
+              title="Link próprio"
+              desc="Compartilhe seu link e registre suas chaves PIX para receber os pagamentos."
+            />
+          </div>
+        </div>
+
+        {/* Acessar */}
+        <div className="mt-6">
+          <h2 className="font-bold text-lg mb-1">Acessar o sistema</h2>
+          <p className="text-sm text-text-dim mb-3">Entre com o tipo de conta que você usa.</p>
+
+          <Card variant="elevated" padding="md" className="flex flex-col gap-2">
             <Button
               size="xl"
               fullWidth
-              className="mt-5"
+              onClick={() => nav('/login')}
+              iconLeft={<UserCog className="w-5 h-5" />}
               iconRight={<ArrowRight className="w-5 h-5" />}
-              onClick={() => nav('/agendar')}
             >
-              Agendar agora
+              Entrar como usuário
             </Button>
-          </div>
-        </Card>
+            <p className="text-[11px] text-text-muted text-center -mt-0.5">
+              Para quem cadastra serviços, horários e recebe os agendamentos.
+            </p>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-2.5">
-          <Card variant="default" padding="sm">
-            <CalendarPlus className="w-5 h-5 text-primary mb-1.5" />
-            <p className="text-2xl font-extrabold tracking-tight">{nextCount}</p>
-            <p className="text-[10.5px] text-text-muted font-semibold uppercase tracking-wider">Vagas hoje</p>
-          </Card>
-          <Card variant="default" padding="sm">
-            <Layers className="w-5 h-5 text-primary mb-1.5" />
-            <p className="text-2xl font-extrabold tracking-tight">{classes.length}</p>
-            <p className="text-[10.5px] text-text-muted font-semibold uppercase tracking-wider">Serviços</p>
-          </Card>
-          <Card variant="default" padding="sm">
-            <Clock className="w-5 h-5 text-primary mb-1.5" />
-            <p className="text-2xl font-extrabold tracking-tight">24/7</p>
-            <p className="text-[10.5px] text-text-muted font-semibold uppercase tracking-wider">Disponível</p>
+            <Button
+              size="lg"
+              fullWidth
+              variant="secondary"
+              className="mt-1"
+              onClick={() => nav('/colaborador/login')}
+              iconLeft={<Handshake className="w-5 h-5" />}
+            >
+              Entrar como colaborador
+            </Button>
+            <p className="text-[11px] text-text-muted text-center -mt-0.5">
+              Para quem cria e gerencia as contas dos usuários.
+            </p>
           </Card>
         </div>
 
-        {/* Como funciona */}
-        <div>
-          <h2 className="font-bold text-lg mb-2.5">Como funciona?</h2>
-          <div className="flex flex-col gap-2">
-            <Feature icon={<Layers className="w-5 h-5" />} tone="primary" title="1. Escolha o serviço" desc="Selecione o serviço que você precisa." />
-            <Feature icon={<CalendarPlus className="w-5 h-5" />} title="2. Data & hora" desc="Selecione o melhor horário para você." />
-            <Feature icon={<Sparkles className="w-5 h-5" />} title="3. Confirme e pronto" desc="É só comparecer no horário agendado." />
-          </div>
+        {/* Rodapé */}
+        <div className="mt-auto pt-6 pb-6 flex items-center justify-center gap-1.5 text-[11px] text-text-muted">
+          <Clock className="w-3.5 h-3.5" />
+          É cliente? Acesse pelo link enviado pelo usuário.
         </div>
-
-        {/* Destaque serviços */}
-        {classes.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between mb-2.5">
-              <h2 className="font-bold text-lg">Serviços em destaque</h2>
-              <button onClick={() => nav('/agendar')} className="text-xs font-semibold text-primary flex items-center gap-1">
-                Ver todas <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1">
-              {classes.slice(0, 4).map((c) => (
-                <Card key={c.id} variant="interactive" padding="md" className="shrink-0 w-[75%]" onClick={() => nav('/agendar')}>
-                  <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-3">
-                    <Layers className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-bold">{c.name}</h3>
-                  {c.description && <p className="text-xs text-text-dim mt-1 line-clamp-2">{c.description}</p>}
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/60">
-                    <span className="text-xs text-text-muted">{c.durationMinutes} min</span>
-                    <span className="text-xs font-bold text-primary">Agendar →</span>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* CTA Final */}
-        <Card variant="elevated" padding="md" className="bg-gradient-to-br from-primary/10 via-bg-elev to-bg-elev border-primary/20">
-          <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-primary text-bg shrink-0 flex items-center justify-center">
-              <CalendarPlus className="w-5.5 h-5.5" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-base">Pronto pra começar?</h3>
-              <p className="text-xs text-text-dim mt-0.5">
-                Agende seu primeiro horário agora mesmo.
-              </p>
-              <Button
-                size="lg"
-                fullWidth
-                className="mt-3"
-                onClick={() => nav('/agendar')}
-                iconRight={<ArrowRight className="w-4.5 h-4.5" />}
-              >
-                Quero agendar
-              </Button>
-            </div>
-          </div>
-        </Card>
       </div>
-    </AppLayout>
+    </div>
   );
 };
 
