@@ -28,7 +28,7 @@ const BookingConfirmationPage: React.FC = () => {
   const { showToast } = useToast();
   const appointment = (loc.state as any)?.appointment as Appointment | undefined;
 
-  const className = appointment?.schedule?.class?.name || appointment?.schedule?.classId || 'Aula';
+  const className = appointment?.schedule?.class?.name || appointment?.schedule?.classId || 'Serviço';
   const date = appointment?.schedule?.date;
   const startTime = appointment?.schedule?.startTime;
   const endTime = appointment?.schedule?.endTime;
@@ -42,7 +42,7 @@ const BookingConfirmationPage: React.FC = () => {
     }
     const phone = formatPhone(appointment.student.phone).replace(/\D/g, '');
     const text = encodeURIComponent(
-      `Olá! É ${appointment.student?.name}. Acabei de agendar a aula de ${className} para ${date ? formatDateBR(date) : ''} às ${startTime}.`
+      `Olá! Sou ${appointment.student?.name}. Acabei de agendar ${className} para ${date ? formatDateBR(date) : ''} às ${startTime}.`
     );
     window.open(`https://wa.me/55${phone}?text=${text}`, '_blank');
   };
@@ -68,7 +68,7 @@ const BookingConfirmationPage: React.FC = () => {
 
         <Card variant="elevated" padding="md" className="mt-5 w-full">
           <div className="divide-y divide-border/60 -my-1">
-            <Row icon={<Calendar className="w-4 h-4" />} label="Aula" value={String(className)} />
+            <Row icon={<Calendar className="w-4 h-4" />} label="Serviço" value={String(className)} />
             <Row
               icon={<Calendar className="w-4 h-4" />}
               label="Data"
@@ -79,7 +79,7 @@ const BookingConfirmationPage: React.FC = () => {
               label="Horário"
               value={startTime ? `${startTime}${endTime ? ` às ${endTime}` : ''}` : '—'}
             />
-            <Row icon={<User className="w-4 h-4" />} label="Aluno" value={appointment?.student?.name || '—'} />
+            <Row icon={<User className="w-4 h-4" />} label="Cliente" value={appointment?.student?.name || '—'} />
             <Row
               icon={<Phone className="w-4 h-4" />}
               label="WhatsApp"
@@ -90,7 +90,7 @@ const BookingConfirmationPage: React.FC = () => {
 
         <div className="w-full flex flex-col gap-2.5 mt-6">
           <Button size="xl" fullWidth iconLeft={<CalendarPlus className="w-5 h-5" />} onClick={agendarNovamente}>
-            Agendar outra aula
+            Agendar outro serviço
           </Button>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" size="lg" iconLeft={<MessageCircle className="w-5 h-5" />} onClick={sendWhatsApp}>

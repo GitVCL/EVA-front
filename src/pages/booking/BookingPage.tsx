@@ -12,7 +12,7 @@ const BookingPage: React.FC = () => {
   const { state } = useBooking();
 
   return (
-    <AppLayout variant="public" title="Agendar aula" showBack={state.step !== 'class'}>
+    <AppLayout variant="public" title="Agendar" showBack={state.step !== 'class'}>
       <div className="w-full px-4 pt-4 pb-4 flex flex-col gap-4">
         <BookingStepper current={state.step} />
 

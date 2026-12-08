@@ -17,6 +17,7 @@ const sizes: Record<Size, string> = {
 };
 
 export const statusBadgeVariant: Record<string, Variant> = {
+  pending: 'primary',
   confirmed: 'success',
   cancelled: 'danger',
   attended: 'primary',
@@ -24,6 +25,7 @@ export const statusBadgeVariant: Record<string, Variant> = {
 };
 
 export const statusLabel: Record<string, string> = {
+  pending: 'Aguardando',
   confirmed: 'Confirmado',
   cancelled: 'Cancelado',
   attended: 'Presente',

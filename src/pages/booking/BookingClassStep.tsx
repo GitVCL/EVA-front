@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock, Loader2, Palette, Calendar } from 'lucide-react';
+import { Clock, Loader2, Layers, Calendar } from 'lucide-react';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
 import Badge from '../../components/Badge';
@@ -53,21 +53,21 @@ const BookingClassStep: React.FC = () => {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <h2 className="text-xl font-bold">Escolha a aula</h2>
+        <h2 className="text-xl font-bold">Escolha o serviço</h2>
         <p className="text-text-dim text-sm mt-0.5">
-          Selecione qual tipo de aula deseja agendar
+          Selecione qual serviço deseja agendar
         </p>
       </div>
 
       {loading ? (
         <div className="py-10 flex flex-col items-center justify-center gap-2 text-text-dim">
           <Loader2 className="w-7 h-7 animate-spin text-primary" />
-          <p className="text-sm">Carregando aulas disponíveis...</p>
+          <p className="text-sm">Carregando serviços disponíveis...</p>
         </div>
       ) : classes.length === 0 ? (
         <Card padding="lg" className="text-center">
-          <Palette className="w-10 h-10 mx-auto text-text-muted mb-2" />
-          <h3 className="font-semibold">Nenhuma aula ativa no momento</h3>
+          <Layers className="w-10 h-10 mx-auto text-text-muted mb-2" />
+          <h3 className="font-semibold">Nenhum serviço ativo no momento</h3>
           <p className="text-text-dim text-sm mt-1">Tente novamente mais tarde.</p>
           <Button variant="outline" size="md" className="mt-4" onClick={() => nav('/')}>
             Voltar ao início
@@ -88,7 +88,7 @@ const BookingClassStep: React.FC = () => {
                 <div className="flex items-start gap-3.5">
                   <div className={`w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center
                     ${state.classId === cls.id ? 'bg-primary text-bg' : count === 0 ? 'bg-bg-elev text-text-muted' : 'bg-primary/10 text-primary'}`}>
-                    <Palette className="w-5 h-5" />
+                    <Layers className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -114,7 +114,7 @@ const BookingClassStep: React.FC = () => {
                       </span>
                       {cls.level && (
                         <span className="flex items-center gap-1">
-                          <Palette className="w-3.5 h-3.5" />
+                          <Layers className="w-3.5 h-3.5" />
                           {cls.level}
                         </span>
                       )}
@@ -127,7 +127,7 @@ const BookingClassStep: React.FC = () => {
                     </div>
                     {count === 0 && (
                       <p className="mt-2 text-[11px] text-warning/90">
-                        Ainda não há horários abertos para esta aula. Escolha outra aula para agendar agora.
+                        Ainda não há horários abertos para este serviço. Escolha outro serviço para agendar agora.
                       </p>
                     )}
                   </div>

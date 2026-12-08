@@ -7,7 +7,7 @@ type AuthState = {
   token: string | null;
   loading: boolean;
   loginError: string | null;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<User | null>;
   logout: () => void;
 };
 
@@ -51,22 +51,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(false);
   }, []);
 
-  const login = useCallback(async (email: string, password: string): Promise<boolean> => {
+  const login = useCallback(async (email: string, password: string): Promise<User | null> => {
     setLoginError(null);
     try {
       const res = await loginApi(email, password);
       if (!res.ok || !res.token || !res.user) {
         setLoginError(stringifyError(res.error || 'Credenciais inválidas'));
-        return false;
+        return null;
       }
       localStorage.setItem(TOKEN_KEY, res.token);
       localStorage.setItem(USER_KEY, JSON.stringify(res.user));
       setToken(res.token);
       setUser(res.user);
-      return true;
+      return res.user;
     } catch (err) {
       setLoginError(stringifyError(err || 'Erro ao conectar'));
-      return false;
+      return null;
     }
   }, []);
 

@@ -4,7 +4,7 @@ import Card from '../../components/Card';
 import Button from '../../components/Button';
 import Badge, { statusBadgeVariant, statusLabel } from '../../components/Badge';
 import { useToast } from '../../components/Toast';
-import { Calendar, Clock, Phone, Filter, XCircle, CheckCircle2, CalendarX, CalendarCheck, Loader2, ChevronDown } from 'lucide-react';
+import { Calendar, Clock, Phone, Filter, XCircle, CheckCircle2, CalendarX, CalendarCheck, Loader2, ChevronDown, ShieldCheck } from 'lucide-react';
 import { listAppointmentsApi, updateAppointmentStatusApi } from '../../api/backend';
 import type { Appointment } from '../../types';
 import { formatDateBR, formatWeekday } from '../../utils/date';
@@ -17,6 +17,8 @@ const AppointmentsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [openFilter, setOpenFilter] = useState(false);
+  const [confirmTarget, setConfirmTarget] = useState<Appointment | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const { showToast } = useToast();
 
   const load = async () => {
@@ -49,8 +51,18 @@ const AppointmentsPage: React.FC = () => {
     }
   };
 
+  // Confirma agendamento somente após o pop-up de segurança (evita clique acidental).
+  const confirmAppointment = async () => {
+    if (!confirmTarget) return;
+    setConfirming(true);
+    await changeStatus(confirmTarget, 'confirmed');
+    setConfirming(false);
+    setConfirmTarget(null);
+  };
+
   const filterOptions: { key: StatusFilter; label: string }[] = [
     { key: 'all', label: 'Todos' },
+    { key: 'pending', label: 'Aguardando' },
     { key: 'confirmed', label: 'Confirmados' },
     { key: 'attended', label: 'Presentes' },
     { key: 'missed', label: 'Faltas' },
@@ -102,7 +114,7 @@ const AppointmentsPage: React.FC = () => {
           <Card padding="lg" className="text-center">
             <Calendar className="w-10 h-10 mx-auto text-text-muted mb-2" />
             <h3 className="font-semibold">Nenhum agendamento</h3>
-            <p className="text-sm text-text-dim mt-1">Aguarde os alunos agendarem suas aulas.</p>
+            <p className="text-sm text-text-dim mt-1">Aguarde os clientes agendarem.</p>
           </Card>
         ) : (
           <div className="flex flex-col gap-4">
@@ -127,7 +139,7 @@ const AppointmentsPage: React.FC = () => {
                           <div className="flex items-center gap-2 mb-0.5">
                             <p className="font-bold truncate">{a.student?.name}</p>
                           </div>
-                          <p className="text-xs text-text-dim truncate">{a.schedule?.class?.name || `Aula #${a.schedule?.classId}`}</p>
+                          <p className="text-xs text-text-dim truncate">{a.schedule?.class?.name || `Serviço #${a.schedule?.classId}`}</p>
                           <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-text-muted">
                             {a.schedule?.startTime && (
                               <span className="flex items-center gap-1">
@@ -178,10 +190,10 @@ const AppointmentsPage: React.FC = () => {
                         )}
                         {a.status !== 'confirmed' && (
                           <button
-                            onClick={() => changeStatus(a, 'confirmed')}
+                            onClick={() => setConfirmTarget(a)}
                             className="h-10 rounded-xl flex items-center justify-center gap-1 text-xs font-semibold col-span-full bg-primary/10 text-primary hover:bg-primary/20 active:scale-95 transition"
                           >
-                            <CalendarCheck className="w-4 h-4" /> Reconfirmar
+                            <CalendarCheck className="w-4 h-4" /> {a.status === 'pending' ? 'Confirmar agendamento' : 'Reconfirmar'}
                           </button>
                         )}
                       </div>
@@ -199,6 +211,37 @@ const AppointmentsPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {confirmTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm"
+          onClick={() => { if (!confirming) setConfirmTarget(null); }}
+        >
+          <div
+            className="w-full max-w-[380px] rounded-3xl border border-border bg-bg-elev p-5 shadow-2xl shadow-black/50"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-extrabold text-center mt-3">
+              Você tem certeza que deseja confirmar?
+            </h3>
+            <p className="text-sm text-text-dim text-center mt-1.5 leading-snug">
+              Confirme o agendamento de <strong className="text-text">{confirmTarget.student?.name}</strong> apenas
+              depois de verificar que o PIX caiu na sua conta.
+            </p>
+            <div className="flex gap-2 mt-5">
+              <Button variant="ghost" size="lg" fullWidth disabled={confirming} onClick={() => setConfirmTarget(null)}>
+                Cancelar
+              </Button>
+              <Button size="lg" fullWidth loading={confirming} onClick={confirmAppointment}>
+                Confirmar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </AppLayout>
   );
 };

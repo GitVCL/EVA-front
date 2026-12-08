@@ -42,11 +42,11 @@ const SchedulesPage: React.FC = () => {
   };
 
   const submit = async () => {
-    if (!form.classId) { showToast('Selecione uma aula', 'error'); return; }
+    if (!form.classId) { showToast('Selecione um serviço', 'error'); return; }
     if (!form.date || !form.startTime || !form.endTime) { showToast('Preencha data e horário', 'error'); return; }
     if (form.startTime >= form.endTime) { showToast('Hora final deve ser maior que inicial', 'error'); return; }
     const selectedClass = classes.find((c) => c.id === form.classId);
-    if (!selectedClass) { showToast('Aula não encontrada', 'error'); return; }
+    if (!selectedClass) { showToast('Serviço não encontrado', 'error'); return; }
     setSubmitting(true);
     const res = await createScheduleApi(form);
     setSubmitting(false);
@@ -107,7 +107,7 @@ const SchedulesPage: React.FC = () => {
             <div className="flex flex-col gap-3">
               <div className="w-full">
                 <label className="text-sm font-medium text-text-dim ml-0.5 mb-1.5 block">
-                  Aula <span className="text-primary">*</span>
+                  Serviço <span className="text-primary">*</span>
                 </label>
                 <select
                   value={form.classId}
@@ -118,7 +118,7 @@ const SchedulesPage: React.FC = () => {
                       : 'bg-bg-card border-border focus:border-primary/60'
                   }`}
                 >
-                  <option value={0} disabled> Selecione a aula...</option>
+                  <option value={0} disabled> Selecione o serviço...</option>
                   {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
                 {form.classId && (
@@ -202,7 +202,7 @@ const SchedulesPage: React.FC = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-0.5">
-                              <p className="font-bold truncate">{s.class?.name || `Aula #${s.classId}`}</p>
+                              <p className="font-bold truncate">{s.class?.name || `Serviço #${s.classId}`}</p>
                               <Badge variant={s.active ? 'success' : 'neutral'}>{s.active ? 'Ativo' : 'Inativo'}</Badge>
                             </div>
                             <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted">

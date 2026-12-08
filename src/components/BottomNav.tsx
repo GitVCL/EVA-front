@@ -1,20 +1,43 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { CalendarPlus, LayoutDashboard, BookOpen, Clock, CalendarCheck } from 'lucide-react';
+import { CalendarPlus, LayoutDashboard, BookOpen, Clock, CalendarCheck, UserPlus, Wallet, Receipt, UserCog } from 'lucide-react';
 
-const publicItems = [
+type NavItem = { to: string; label: string; Icon: typeof BookOpen; exact?: boolean };
+
+export type NavVariant = 'public' | 'admin' | 'colaborador' | 'user' | 'full';
+
+const publicItems: NavItem[] = [
   { to: '/agendar', label: 'Agendar', Icon: CalendarPlus },
 ];
 
-const adminItems = [
+const adminItems: NavItem[] = [
   { to: '/dashboard', label: 'Início', Icon: LayoutDashboard },
-  { to: '/aulas', label: 'Aulas', Icon: BookOpen },
+  { to: '/aulas', label: 'Serviços', Icon: BookOpen },
   { to: '/horarios', label: 'Horários', Icon: Clock },
   { to: '/agendamentos', label: 'Agenda', Icon: CalendarCheck },
+  { to: '/assinaturas', label: 'Assinaturas', Icon: Receipt },
 ];
 
-const BottomNav: React.FC<{ variant?: 'public' | 'admin' }> = ({ variant = 'public' }) => {
-  const items = variant === 'admin' ? adminItems : publicItems;
+const colaboradorItems: NavItem[] = [
+  { to: '/colaborador', label: 'Início', Icon: LayoutDashboard, exact: true },
+  { to: '/colaborador/usuarios', label: 'Usuários', Icon: UserPlus },
+  { to: '/colaborador/carteira', label: 'Carteira', Icon: Wallet },
+];
+
+const userItems: NavItem[] = [
+  { to: '/agendamentos', label: 'Agenda', Icon: CalendarCheck },
+  { to: '/aulas', label: 'Serviços', Icon: BookOpen },
+  { to: '/horarios', label: 'Horários', Icon: Clock },
+  { to: '/assinatura', label: 'Assinatura', Icon: Receipt },
+  { to: '/perfil', label: 'Perfil', Icon: UserCog },
+];
+
+const BottomNav: React.FC<{ variant?: NavVariant }> = ({ variant = 'public' }) => {
+  const items =
+    variant === 'admin' ? adminItems
+    : variant === 'colaborador' ? colaboradorItems
+    : variant === 'user' ? userItems
+    : publicItems;
   const loc = useLocation();
 
   return (
@@ -27,8 +50,8 @@ const BottomNav: React.FC<{ variant?: 'public' | 'admin' }> = ({ variant = 'publ
       "
     >
       <ul className="grid gap-1" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0,1fr))` }}>
-        {items.map(({ to, label, Icon }) => {
-          const active = loc.pathname.startsWith(to);
+        {items.map(({ to, label, Icon, exact }) => {
+          const active = exact ? loc.pathname === to : loc.pathname.startsWith(to);
           return (
             <li key={to}>
               <NavLink

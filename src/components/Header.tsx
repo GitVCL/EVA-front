@@ -8,11 +8,12 @@ interface HeaderProps {
   showBack?: boolean;
   showLogout?: boolean;
   showLogin?: boolean;
+  logoutTo?: string;
   onBack?: () => void;
   right?: React.ReactNode;
 }
 
-const Header: React.FC<HeaderProps> = ({ title, showBack, showLogout, showLogin, onBack, right }) => {
+const Header: React.FC<HeaderProps> = ({ title, showBack, showLogout, showLogin, logoutTo = '/login', onBack, right }) => {
   const nav = useNavigate();
   const loc = useLocation();
   const { logout, user } = useAuth();
@@ -25,7 +26,7 @@ const Header: React.FC<HeaderProps> = ({ title, showBack, showLogout, showLogin,
 
   const handleLogout = () => {
     logout();
-    nav('/login', { replace: true });
+    nav(logoutTo, { replace: true });
   };
 
   const showLogo = !title;
@@ -53,11 +54,11 @@ const Header: React.FC<HeaderProps> = ({ title, showBack, showLogout, showLogin,
           {showLogo ? (
             <div className="flex items-center gap-2 shrink-0">
               <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center font-black text-bg text-lg shadow-lg shadow-primary/20">
-                E
+                A
               </div>
               <div className="flex flex-col leading-tight">
-                <span className="font-bold text-base tracking-tight">EVA ATELIÊ</span>
-                <span className="text-[11px] text-text-muted -mt-0.5">Aulas de desenho</span>
+                <span className="font-bold text-base tracking-tight">Agendapp</span>
+                <span className="text-[11px] text-text-muted -mt-0.5">Agendamento online</span>
               </div>
             </div>
           ) : (

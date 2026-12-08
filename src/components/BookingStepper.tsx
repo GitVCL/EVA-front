@@ -3,7 +3,7 @@ import { Check } from 'lucide-react';
 import type { BookingStep } from '../types';
 
 const steps: { key: BookingStep; label: string; num: number }[] = [
-  { key: 'class', label: 'Aula', num: 1 },
+  { key: 'class', label: 'Serviço', num: 1 },
   { key: 'date', label: 'Data', num: 2 },
   { key: 'time', label: 'Hora', num: 3 },
   { key: 'info', label: 'Dados', num: 4 },

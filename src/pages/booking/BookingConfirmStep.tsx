@@ -70,7 +70,7 @@ const BookingConfirmStep: React.FC = () => {
           <Row
             tone="primary"
             icon={<Calendar className="w-4 h-4" />}
-            label="Aula"
+            label="Serviço"
             value={state.className || '—'}
           />
           <Row

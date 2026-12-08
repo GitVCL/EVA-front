@@ -95,7 +95,7 @@ const DashboardPage: React.FC = () => {
           <Stat icon={<CalendarCheck className="w-5 h-5" />} label="Hoje" value={stats.todayAppointments} tone="primary" />
           <Stat icon={<TrendingUp className="w-5 h-5" />} label="Próximos 7 dias" value={stats.nextWeek} tone="success" />
           <Stat icon={<Users className="w-5 h-5" />} label="Confirmados" value={stats.confirmed} />
-          <Stat icon={<BookOpen className="w-5 h-5" />} label="Aulas ativas" value={stats.activeClasses} tone="success" />
+          <Stat icon={<BookOpen className="w-5 h-5" />} label="Serviços ativos" value={stats.activeClasses} tone="success" />
         </div>
 
         <Card variant="elevated" padding="md">

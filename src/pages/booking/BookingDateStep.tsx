@@ -47,12 +47,12 @@ const BookingDateStep: React.FC = () => {
       <div>
         <h2 className="text-xl font-bold">Escolha a data</h2>
         <p className="text-text-dim text-sm mt-0.5">
-          {state.className || 'Aula'} —
+          {state.className || 'Serviço'} —
           {loading
             ? ' carregando horários...'
             : hasAvailable
               ? ` ${availableDates.size} dias com horário disponível`
-              : ' nenhum horário encontrado para esta aula.'}
+              : ' nenhum horário encontrado para este serviço.'}
         </p>
       </div>
 
@@ -121,7 +121,7 @@ const BookingDateStep: React.FC = () => {
               Sem horários cadastrados para "{state.className}" nas próximas 3 semanas.
             </p>
             <p className="text-xs text-text-dim mt-0.5">
-              Volte e escolha outra aula, ou contate o ateliê.
+              Volte e escolha outro serviço.
             </p>
           </div>
         )}

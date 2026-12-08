@@ -1,5 +1,5 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
-import type { ApiResponse, Class, Schedule, Appointment } from '../types';
+import type { ApiResponse, Class, Schedule, Appointment, PublicProvider } from '../types';
 
 const API_URL = import.meta.env.VITE_API_BACKEND_URL || 'http://localhost:3333';
 
@@ -29,7 +29,7 @@ export async function listClassesApi(admin = false): Promise<ApiResponse<Class[]
     const res = await backendAxios.get('/api/classes');
     return res.data;
   } catch (err) {
-    return handleError<Class[]>(err, 'Erro ao carregar aulas');
+    return handleError<Class[]>(err, 'Erro ao carregar serviços');
   }
 }
 
@@ -38,7 +38,7 @@ export async function createClassApi(data: Partial<Class>): Promise<ApiResponse<
     const res = await backendAxios.post('/api/classes', data);
     return res.data;
   } catch (err) {
-    return handleError<Class>(err, 'Erro ao criar aula');
+    return handleError<Class>(err, 'Erro ao criar serviço');
   }
 }
 
@@ -47,7 +47,16 @@ export async function updateClassApi(id: number, data: Partial<Class>): Promise<
     const res = await backendAxios.patch(`/api/classes/${id}`, data);
     return res.data;
   } catch (err) {
-    return handleError<Class>(err, 'Erro ao atualizar aula');
+    return handleError<Class>(err, 'Erro ao atualizar serviço');
+  }
+}
+
+export async function deleteClassApi(id: number): Promise<ApiResponse<{ id: number }>> {
+  try {
+    const res = await backendAxios.delete(`/api/classes/${id}`);
+    return res.data;
+  } catch (err) {
+    return handleError<{ id: number }>(err, 'Erro ao excluir serviço');
   }
 }
 
@@ -128,5 +137,15 @@ export async function updateAppointmentStatusApi(
     return res.data;
   } catch (err) {
     return handleError<Appointment>(err, 'Erro ao atualizar status');
+  }
+}
+
+// ======= PÚBLICO (vitrine do prestador via /u/:slug) =======
+export async function getPublicProviderApi(slug: string): Promise<ApiResponse<PublicProvider>> {
+  try {
+    const res = await backendAxios.get(`/api/public/${encodeURIComponent(slug)}`);
+    return res.data;
+  } catch (err) {
+    return handleError<PublicProvider>(err, 'Erro ao carregar página do profissional');
   }
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, Loader2, Palette } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2, Layers } from 'lucide-react';
 import Button from '../../components/Button';
 import Input from '../../components/Input';
 import { useAuth } from '../../contexts/AuthContext';
@@ -18,8 +18,11 @@ const LoginPage: React.FC = () => {
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const homeFor = (role: string) =>
+    role === 'colaborador' ? '/colaborador' : role === 'user' ? '/assinatura' : from;
+
   useEffect(() => {
-    if (user) nav(from, { replace: true });
+    if (user) nav(homeFor(user.role), { replace: true });
   }, [user, nav, from]);
 
   const submit = async (e: React.FormEvent) => {
@@ -29,11 +32,12 @@ const LoginPage: React.FC = () => {
       return;
     }
     setSubmitting(true);
-    const ok = await login(email.trim().toLowerCase(), password);
+    const logged = await login(email.trim().toLowerCase(), password);
     setSubmitting(false);
-    if (ok) {
+    if (logged) {
       showToast('Login realizado com sucesso', 'success');
-      setTimeout(() => nav(from, { replace: true }), 300);
+      const dest = homeFor(logged.role);
+      setTimeout(() => nav(dest, { replace: true }), 300);
     }
   };
 
@@ -45,10 +49,10 @@ const LoginPage: React.FC = () => {
         <div className="relative mt-2 mb-4">
           <div className="absolute inset-0 bg-primary/15 blur-2xl rounded-full scale-150" />
           <div className="relative w-16 h-16 rounded-[20px] bg-primary text-bg flex items-center justify-center shadow-2xl shadow-primary/30">
-            <Palette className="w-8 h-8" strokeWidth={2.3} />
+            <Layers className="w-8 h-8" strokeWidth={2.3} />
           </div>
         </div>
-        <h1 className="text-3xl font-black tracking-tight">EVA ATELIÊ</h1>
+        <h1 className="text-3xl font-black tracking-tight">Agendapp</h1>
         <p className="text-text-dim text-sm mt-1">Painel administrativo</p>
       </div>
 
@@ -65,7 +69,7 @@ const LoginPage: React.FC = () => {
           label="E-mail"
           name="email"
           type="email"
-          placeholder="voce@evaatelie.com.br"
+          placeholder="voce@email.com"
           inputMode="email"
           iconLeft={<Mail className="w-5 h-5" />}
           value={email}

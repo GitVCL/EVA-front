@@ -4,7 +4,7 @@ import AppLayout from '../components/AppLayout';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Badge from '../components/Badge';
-import { Palette, CalendarPlus, Sparkles, ArrowRight, Clock, Users, Star } from 'lucide-react';
+import { Layers, CalendarPlus, Sparkles, ArrowRight, Clock, Users, Star } from 'lucide-react';
 import { listClassesApi, listAvailableSchedulesApi } from '../api/backend';
 import type { Class, Schedule } from '../types';
 
@@ -49,15 +49,15 @@ const HomePage: React.FC = () => {
           <div className="relative">
             <Badge variant="primary"><Sparkles className="w-3.5 h-3.5" /> Novos horários toda semana</Badge>
             <h1 className="mt-3 text-3xl font-black tracking-tight leading-[1.1]">
-              Transforme seu traço em <span className="text-primary">arte</span>.
+              Agende seu horário em <span className="text-primary">segundos</span>.
             </h1>
             <p className="mt-2 text-sm text-text-dim leading-relaxed">
-              Aulas particulares e workshops de desenho com horários flexíveis. Agende em 1 minuto.
+              Escolha o serviço, a data e o horário. Simples, rápido e em 1 minuto.
             </p>
             <div className="flex items-center gap-3 mt-4 text-xs text-text-muted">
-              <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-primary fill-primary/10" /> <b className="text-text">4.9</b> (120+ aulas)</span>
+              <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-primary fill-primary/10" /> <b className="text-text">Agendamento</b> online</span>
               <span className="w-1 h-1 rounded-full bg-text-muted" />
-              <span className="flex items-center gap-1.5"><Users className="w-4 h-4" /> 300+ alunos</span>
+              <span className="flex items-center gap-1.5"><Users className="w-4 h-4" /> Confirmação imediata</span>
             </div>
             <Button
               size="xl"
@@ -66,7 +66,7 @@ const HomePage: React.FC = () => {
               iconRight={<ArrowRight className="w-5 h-5" />}
               onClick={() => nav('/agendar')}
             >
-              Agendar minha aula
+              Agendar agora
             </Button>
           </div>
         </Card>
@@ -79,14 +79,14 @@ const HomePage: React.FC = () => {
             <p className="text-[10.5px] text-text-muted font-semibold uppercase tracking-wider">Vagas hoje</p>
           </Card>
           <Card variant="default" padding="sm">
-            <Palette className="w-5 h-5 text-primary mb-1.5" />
+            <Layers className="w-5 h-5 text-primary mb-1.5" />
             <p className="text-2xl font-extrabold tracking-tight">{classes.length}</p>
-            <p className="text-[10.5px] text-text-muted font-semibold uppercase tracking-wider">Aulas</p>
+            <p className="text-[10.5px] text-text-muted font-semibold uppercase tracking-wider">Serviços</p>
           </Card>
           <Card variant="default" padding="sm">
             <Clock className="w-5 h-5 text-primary mb-1.5" />
-            <p className="text-2xl font-extrabold tracking-tight">1:1</p>
-            <p className="text-[10.5px] text-text-muted font-semibold uppercase tracking-wider">Particular</p>
+            <p className="text-2xl font-extrabold tracking-tight">24/7</p>
+            <p className="text-[10.5px] text-text-muted font-semibold uppercase tracking-wider">Disponível</p>
           </Card>
         </div>
 
@@ -94,17 +94,17 @@ const HomePage: React.FC = () => {
         <div>
           <h2 className="font-bold text-lg mb-2.5">Como funciona?</h2>
           <div className="flex flex-col gap-2">
-            <Feature icon={<Palette className="w-5 h-5" />} tone="primary" title="1. Escolha a aula" desc="Individual, workshop, perspectiva ou personagem." />
+            <Feature icon={<Layers className="w-5 h-5" />} tone="primary" title="1. Escolha o serviço" desc="Selecione o serviço que você precisa." />
             <Feature icon={<CalendarPlus className="w-5 h-5" />} title="2. Data & hora" desc="Selecione o melhor horário para você." />
-            <Feature icon={<Sparkles className="w-5 h-5" />} title="3. Vamos criar arte!" desc="É só comparecer. Nós cuidamos do resto." />
+            <Feature icon={<Sparkles className="w-5 h-5" />} title="3. Confirme e pronto" desc="É só comparecer no horário agendado." />
           </div>
         </div>
 
-        {/* Destaque aulas */}
+        {/* Destaque serviços */}
         {classes.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <h2 className="font-bold text-lg">Aulas em destaque</h2>
+              <h2 className="font-bold text-lg">Serviços em destaque</h2>
               <button onClick={() => nav('/agendar')} className="text-xs font-semibold text-primary flex items-center gap-1">
                 Ver todas <ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -113,7 +113,7 @@ const HomePage: React.FC = () => {
               {classes.slice(0, 4).map((c) => (
                 <Card key={c.id} variant="interactive" padding="md" className="shrink-0 w-[75%]" onClick={() => nav('/agendar')}>
                   <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-3">
-                    <Palette className="w-5 h-5" />
+                    <Layers className="w-5 h-5" />
                   </div>
                   <h3 className="font-bold">{c.name}</h3>
                   {c.description && <p className="text-xs text-text-dim mt-1 line-clamp-2">{c.description}</p>}
@@ -136,7 +136,7 @@ const HomePage: React.FC = () => {
             <div className="flex-1 min-w-0">
               <h3 className="font-bold text-base">Pronto pra começar?</h3>
               <p className="text-xs text-text-dim mt-0.5">
-                Agende sua primeira aula agora mesmo.
+                Agende seu primeiro horário agora mesmo.
               </p>
               <Button
                 size="lg"

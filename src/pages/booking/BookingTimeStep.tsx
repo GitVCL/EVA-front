@@ -49,7 +49,7 @@ const BookingTimeStep: React.FC = () => {
           <Clock className="w-10 h-10 mx-auto text-text-muted mb-2" />
           <h3 className="font-semibold">Sem horários nesta data</h3>
           <p className="text-text-dim text-sm mt-1">
-            Tente outra data ou volte para alterar a aula.
+            Tente outra data ou volte para alterar o serviço.
           </p>
           <Button variant="outline" size="md" className="mt-4" onClick={() => setStep('date')}>
             Mudar data
