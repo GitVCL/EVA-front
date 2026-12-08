@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import Badge from '../components/Badge';
 import Card from '../components/Card';
+import { useToast } from '../components/Toast';
 import { useAuth } from '../contexts/AuthContext';
+import { isIOS, useInstallPrompt } from '../hooks/useInstallPrompt';
 import {
   Layers,
   Handshake,
@@ -14,6 +16,7 @@ import {
   ArrowRight,
   Sparkles,
   Link2,
+  Download,
 } from 'lucide-react';
 
 const Feature: React.FC<{ icon: React.ReactNode; title: string; desc: string }> = ({ icon, title, desc }) => (
@@ -31,6 +34,26 @@ const Feature: React.FC<{ icon: React.ReactNode; title: string; desc: string }> 
 const HomePage: React.FC = () => {
   const nav = useNavigate();
   const { user } = useAuth();
+  const { showToast } = useToast();
+  const { canInstall, installed, promptInstall } = useInstallPrompt();
+
+  const handleDownload = async () => {
+    if (installed) {
+      showToast('O app já está instalado neste dispositivo.', 'info');
+      return;
+    }
+    if (canInstall) {
+      const outcome = await promptInstall();
+      if (outcome === 'accepted') showToast('App instalado! Veja o ícone na tela inicial.', 'success');
+      else if (outcome === 'dismissed') showToast('Instalação cancelada.', 'info');
+      return;
+    }
+    if (isIOS()) {
+      showToast('No iPhone/iPad: toque em Compartilhar e depois em "Adicionar à Tela de Início".', 'info');
+      return;
+    }
+    showToast('Abra no celular (Chrome) e toque em "Instalar app" no menu do navegador.', 'info');
+  };
 
   // Quem já está logado vai direto para a sua área.
   useEffect(() => {
@@ -53,6 +76,18 @@ const HomePage: React.FC = () => {
             <span className="text-[11px] text-text-muted -mt-0.5">Agendamento online</span>
           </div>
         </div>
+
+        {/* Baixar app */}
+        <Button
+          variant="outline"
+          size="lg"
+          fullWidth
+          className="mb-5"
+          iconLeft={<Download className="w-5 h-5" />}
+          onClick={handleDownload}
+        >
+          Baixar app
+        </Button>
 
         {/* Apresentação */}
         <div className="relative overflow-hidden rounded-2xl border border-border-light bg-bg-elev shadow-xl shadow-black/40 p-5">
