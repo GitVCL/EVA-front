@@ -158,6 +158,16 @@ export async function getProviderMeApi(): Promise<ApiResponse<ProviderProfile>> 
   }
 }
 
+export async function updateProviderPhoneApi(phone: string): Promise<ApiResponse<{ phone: string | null }>> {
+  try {
+    const res = await authAxios.put('/api/provider/phone', { phone });
+    return res.data;
+  } catch (err) {
+    const axiosErr = err as AxiosError<ApiResponse<never>>;
+    return axiosErr.response?.data || { ok: false, error: 'Erro ao salvar telefone' };
+  }
+}
+
 export async function updateProviderPixApi(data: ProviderPix): Promise<ApiResponse<ProviderPix>> {
   try {
     const res = await authAxios.put('/api/provider/pix', data);

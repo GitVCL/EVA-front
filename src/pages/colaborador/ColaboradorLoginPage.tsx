@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, Layers, Handshake } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Handshake } from 'lucide-react';
+import { Simbolo } from '../../components/Marca';
 import Button from '../../components/Button';
 import Input from '../../components/Input';
 import Badge from '../../components/Badge';
@@ -53,9 +54,7 @@ const ColaboradorLoginPage: React.FC = () => {
       <div className="safe-top w-full px-5 pt-8 pb-6 flex flex-col items-center text-center">
         <div className="relative mt-2 mb-4">
           <div className="absolute inset-0 bg-primary/15 blur-2xl rounded-full scale-150" />
-          <div className="relative w-16 h-16 rounded-[20px] bg-primary text-bg flex items-center justify-center shadow-2xl shadow-primary/30">
-            <Layers className="w-8 h-8" strokeWidth={2.3} />
-          </div>
+          <div className="relative"><Simbolo size={64} /></div>
         </div>
         <h1 className="text-3xl font-black tracking-tight">Agendapp</h1>
         <Badge variant="primary" className="mt-2">

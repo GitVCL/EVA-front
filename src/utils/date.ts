@@ -10,13 +10,16 @@ export const MONTHS = [
   'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'
 ];
 
+// O servidor manda o dia como meia-noite UTC; lido no fuso do Brasil, viraria o dia anterior. Vale só a parte do dia.
+const parseDay = (dateStr: string) => parseISO(dateStr.slice(0, 10));
+
 export function formatDateBR(dateStr: string): string {
-  const d = parseISO(dateStr);
+  const d = parseDay(dateStr);
   return format(d, 'dd/MM/yyyy');
 }
 
 export function formatWeekday(dateStr: string): string {
-  const d = parseISO(dateStr);
+  const d = parseDay(dateStr);
   return format(d, 'EEEE', { locale: ptBR });
 }
 

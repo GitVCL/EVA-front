@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, Loader2, Layers } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Simbolo } from '../../components/Marca';
 import Button from '../../components/Button';
 import Input from '../../components/Input';
 import { useAuth } from '../../contexts/AuthContext';
@@ -19,7 +20,7 @@ const LoginPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const homeFor = (role: string) =>
-    role === 'colaborador' ? '/colaborador' : role === 'user' ? '/assinatura' : from;
+    role === 'colaborador' ? '/colaborador' : role === 'user' ? '/dashboard' : from;
 
   useEffect(() => {
     if (user) nav(homeFor(user.role), { replace: true });
@@ -48,9 +49,7 @@ const LoginPage: React.FC = () => {
       <div className="safe-top w-full px-5 pt-8 pb-6 flex flex-col items-center text-center">
         <div className="relative mt-2 mb-4">
           <div className="absolute inset-0 bg-primary/15 blur-2xl rounded-full scale-150" />
-          <div className="relative w-16 h-16 rounded-[20px] bg-primary text-bg flex items-center justify-center shadow-2xl shadow-primary/30">
-            <Layers className="w-8 h-8" strokeWidth={2.3} />
-          </div>
+          <div className="relative"><Simbolo size={64} /></div>
         </div>
         <h1 className="text-3xl font-black tracking-tight">Agendapp</h1>
         <p className="text-text-dim text-sm mt-1">Painel administrativo</p>

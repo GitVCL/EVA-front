@@ -6,10 +6,11 @@ import Button from '../../components/Button';
 import Input from '../../components/Input';
 import { useToast } from '../../components/Toast';
 import {
-  Loader2, Link2, Copy, Check, RefreshCw, QrCode, KeyRound, User, Receipt, ExternalLink,
+  Loader2, Link2, Copy, Check, RefreshCw, QrCode, KeyRound, User, Receipt, ExternalLink, Phone,
 } from 'lucide-react';
-import { getProviderMeApi, updateProviderPixApi, updateProviderSlugApi } from '../../api/auth';
+import { getProviderMeApi, updateProviderPhoneApi, updateProviderPixApi, updateProviderSlugApi } from '../../api/auth';
 import type { ProviderProfile } from '../../types';
+import { formatPhone, normalizePhone, validatePhone } from '../../utils/phone';
 
 const PerfilPage: React.FC = () => {
   const [profile, setProfile] = useState<ProviderProfile | null>(null);
@@ -17,6 +18,8 @@ const PerfilPage: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [savingPix, setSavingPix] = useState(false);
   const [savingSlug, setSavingSlug] = useState(false);
+  const [savingPhone, setSavingPhone] = useState(false);
+  const [phone, setPhone] = useState('');
   const [slugInput, setSlugInput] = useState('');
   const [pix, setPix] = useState({ key: '', holder: '', qrImageUrl: '' });
   const { showToast } = useToast();
@@ -27,6 +30,7 @@ const PerfilPage: React.FC = () => {
     const res = await getProviderMeApi();
     if (res.ok && res.data) {
       setProfile(res.data);
+      setPhone(res.data.phone ? formatPhone(res.data.phone) : '');
       setSlugInput(res.data.slug || '');
       setPix(res.data.pix);
     } else {
@@ -49,6 +53,25 @@ const PerfilPage: React.FC = () => {
     } catch {
       showToast('Não foi possível copiar o link', 'error');
     }
+  };
+
+  const savePhone = async () => {
+    const digits = normalizePhone(phone);
+    if (digits && !validatePhone(digits)) {
+      showToast('Telefone inválido. Informe o DDD e o número.', 'error');
+      return;
+    }
+    setSavingPhone(true);
+    const res = await updateProviderPhoneApi(digits);
+    setSavingPhone(false);
+    if (!res.ok) {
+      showToast(res.error || 'Erro ao salvar telefone', 'error');
+      return;
+    }
+    const saved = res.data?.phone ?? null;
+    setProfile((p) => (p ? { ...p, phone: saved } : p));
+    setPhone(saved ? formatPhone(saved) : '');
+    showToast(saved ? 'WhatsApp salvo' : 'WhatsApp removido', 'success');
   };
 
   const saveSlug = async () => {
@@ -105,6 +128,30 @@ const PerfilPage: React.FC = () => {
             </div>
           </div>
         </Card>
+
+        {/* WhatsApp para o cliente */}
+        <div>
+          <h3 className="font-bold text-lg mb-2.5">WhatsApp para contato</h3>
+          <Card variant="default" padding="md" className="flex flex-col gap-3">
+            <p className="text-xs text-text-dim leading-snug">
+              Quem agenda com você pode ver este número e te chamar no WhatsApp. Deixe em branco para não mostrar.
+            </p>
+            <Input
+              label="WhatsApp com DDD"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="(11) 99999-9999"
+              value={phone}
+              onChange={(e) => setPhone(/\d/.test(e.target.value) ? formatPhone(e.target.value) : '')}
+              iconLeft={<Phone className="w-5 h-5" />}
+            />
+            <Button size="lg" fullWidth loading={savingPhone} iconLeft={<Check className="w-5 h-5" />} onClick={savePhone}>
+              Salvar WhatsApp
+            </Button>
+          </Card>
+        </div>
 
         {/* Link público */}
         <div>

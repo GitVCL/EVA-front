@@ -1,77 +1,117 @@
-import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
-import { CalendarPlus, LayoutDashboard, BookOpen, Clock, CalendarCheck, UserPlus, Wallet, Receipt, UserCog } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  CalendarPlus, House, Tag, Clock, CalendarCheck, UserPlus, Wallet, Receipt, UserCog, Ellipsis, LogOut,
+} from 'lucide-react';
+import { Simbolo } from './Marca';
+import { useAuth } from '../contexts/AuthContext';
 
-type NavItem = { to: string; label: string; Icon: typeof BookOpen; exact?: boolean };
+type NavItem = { to: string; label: string; Icon: typeof House; exact?: boolean };
 
 export type NavVariant = 'public' | 'admin' | 'colaborador' | 'user' | 'full';
 
-const publicItems: NavItem[] = [
-  { to: '/agendar', label: 'Agendar', Icon: CalendarPlus },
-];
+const agendar: NavItem = { to: '/agendar', label: 'Agendar', Icon: CalendarPlus };
 
-const adminItems: NavItem[] = [
-  { to: '/dashboard', label: 'Início', Icon: LayoutDashboard },
-  { to: '/aulas', label: 'Serviços', Icon: BookOpen },
-  { to: '/horarios', label: 'Horários', Icon: Clock },
+const operacao: NavItem[] = [
+  { to: '/dashboard', label: 'Início', Icon: House },
   { to: '/agendamentos', label: 'Agenda', Icon: CalendarCheck },
-  { to: '/assinaturas', label: 'Assinaturas', Icon: Receipt },
-];
-
-const colaboradorItems: NavItem[] = [
-  { to: '/colaborador', label: 'Início', Icon: LayoutDashboard, exact: true },
-  { to: '/colaborador/usuarios', label: 'Usuários', Icon: UserPlus },
-  { to: '/colaborador/carteira', label: 'Carteira', Icon: Wallet },
-];
-
-const userItems: NavItem[] = [
-  { to: '/agendamentos', label: 'Agenda', Icon: CalendarCheck },
-  { to: '/aulas', label: 'Serviços', Icon: BookOpen },
   { to: '/horarios', label: 'Horários', Icon: Clock },
-  { to: '/assinatura', label: 'Assinatura', Icon: Receipt },
-  { to: '/perfil', label: 'Perfil', Icon: UserCog },
+  { to: '/aulas', label: 'Serviços', Icon: Tag },
 ];
 
-const BottomNav: React.FC<{ variant?: NavVariant }> = ({ variant = 'public' }) => {
-  const items =
-    variant === 'admin' ? adminItems
-    : variant === 'colaborador' ? colaboradorItems
-    : variant === 'user' ? userItems
-    : publicItems;
+const itensPorTipo: Record<NavVariant, NavItem[]> = {
+  full: [],
+  public: [agendar],
+  admin: [...operacao, { to: '/assinaturas', label: 'Assinaturas', Icon: Receipt }],
+  user: [
+    ...operacao,
+    { to: '/assinatura', label: 'Assinatura', Icon: Receipt },
+    { to: '/perfil', label: 'Perfil', Icon: UserCog },
+  ],
+  colaborador: [
+    { to: '/colaborador', label: 'Início', Icon: House, exact: true },
+    { to: '/colaborador/usuarios', label: 'Usuários', Icon: UserPlus },
+    { to: '/colaborador/carteira', label: 'Carteira', Icon: Wallet },
+  ],
+};
+
+/** Atalhos do início: as mesmas páginas do menu, sem o próprio início. */
+export const atalhosDe = (tipo: NavVariant) => itensPorTipo[tipo].filter((i) => i.to !== '/dashboard');
+
+const BottomNav: React.FC<{ variant?: NavVariant; logoutTo?: string }> = ({ variant = 'public', logoutTo = '/login' }) => {
+  const items = itensPorTipo[variant];
+  const operando = variant === 'admin' || variant === 'user';
   const loc = useLocation();
+  const nav = useNavigate();
+  const { user, logout } = useAuth();
+  const [mais, setMais] = useState(false);
+  useEffect(() => setMais(false), [loc.pathname]);
+  useEffect(() => {
+    if (!mais) return;
+    const fechar = (e: KeyboardEvent) => e.key === 'Escape' && setMais(false);
+    window.addEventListener('keydown', fechar);
+    return () => window.removeEventListener('keydown', fechar);
+  }, [mais]);
+
+  const link = ({ to, label, Icon, exact }: NavItem, destaque = false) => (
+    <NavLink key={to} to={to} end={exact} className={destaque ? 'ag-destaque' : undefined}>
+      <i><Icon size={destaque ? 26 : 23} /></i>
+      {label}
+    </NavLink>
+  );
+
+  // No celular cabem 5: início, agenda, agendar em destaque, horários e "Mais".
+  const resto = operando ? items.slice(3) : [];
 
   return (
-    <nav
-      className="
-        fixed bottom-0 left-0 right-0 z-40
-        px-2.5 pb-[calc(env(safe-area-inset-bottom,0)+10px)] pt-2.5
-        bg-bg-card/95 backdrop-blur-lg border-t border-border
-        supports-[backdrop-filter]:bg-bg/80
-      "
-    >
-      <ul className="grid gap-1" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0,1fr))` }}>
-        {items.map(({ to, label, Icon, exact }) => {
-          const active = exact ? loc.pathname === to : loc.pathname.startsWith(to);
-          return (
-            <li key={to}>
-              <NavLink
-                to={to}
-                className={`
-                  flex flex-col items-center justify-center gap-1 py-2 rounded-xl
-                  transition-colors duration-150 min-h-[54px]
-                  ${active ? 'text-primary' : 'text-text-muted hover:text-text-dim'}
-                `}
+    <>
+      <div className="ag-barra">
+        {mais && (
+          <>
+            <button type="button" className="ag-fundo" aria-label="Fechar menu" onClick={() => setMais(false)} />
+            <div className="ag-mais" id="ag-mais">{resto.map((i) => link(i))}</div>
+          </>
+        )}
+        <nav aria-label="Menu principal">
+          {operando ? (
+            <>
+              {items.slice(0, 2).map((i) => link(i))}
+              {link(agendar, true)}
+              {link(items[2]!)}
+              <button
+                type="button"
+                aria-expanded={mais}
+                aria-controls="ag-mais"
+                className={resto.some((i) => loc.pathname.startsWith(i.to)) ? 'active' : undefined}
+                onClick={() => setMais((m) => !m)}
               >
-                <Icon className={`w-6 h-6 ${active ? 'stroke-[2.2px]' : ''}`} />
-                <span className={`text-[11px] font-medium leading-none ${active ? 'font-semibold' : ''}`}>
-                  {label}
-                </span>
-              </NavLink>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+                <i><Ellipsis size={23} /></i>
+                Mais
+              </button>
+            </>
+          ) : (
+            items.map((i) => link(i))
+          )}
+        </nav>
+      </div>
+
+      <aside className="ag-lateral">
+        <div className="ag-marca"><Simbolo />Agendapp</div>
+        <nav aria-label="Menu principal">
+          {items.map((i) => link(i))}
+          {operando && link(agendar)}
+        </nav>
+        {user && (
+          <div className="ag-conta">
+            <b>{user.name}</b>
+            <button type="button" onClick={() => { logout(); nav(logoutTo, { replace: true }); }}>
+              <i><LogOut size={21} /></i>
+              Sair
+            </button>
+          </div>
+        )}
+      </aside>
+    </>
   );
 };
 

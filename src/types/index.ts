@@ -106,6 +106,8 @@ export interface Appointment {
   createdAt?: string;
   student?: Student;
   schedule?: Schedule & { class?: Class };
+  /** Contato do profissional; só vem na resposta de criação. */
+  provider?: { name: string; phone: string | null; slug: string | null } | null;
 }
 
 /** Perfil do prestador (usuário logado) — link público e PIX próprio. */
@@ -113,6 +115,7 @@ export interface ProviderProfile {
   id: number;
   name: string;
   email: string;
+  phone: string | null;
   slug: string | null;
   pix: ProviderPix;
 }

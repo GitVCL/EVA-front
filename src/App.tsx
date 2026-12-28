@@ -61,7 +61,7 @@ const App: React.FC = () => {
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute roles={['admin', 'super']}>
+          <ProtectedRoute roles={[...OPERATION_ROLES]}>
             <DashboardPage />
           </ProtectedRoute>
         }

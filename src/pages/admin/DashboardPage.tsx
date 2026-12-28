@@ -1,176 +1,155 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, CalendarPlus, Clock } from 'lucide-react';
 import AppLayout from '../../components/AppLayout';
-import Card from '../../components/Card';
 import Badge, { statusBadgeVariant, statusLabel } from '../../components/Badge';
-import { CalendarCheck, Users, BookOpen, TrendingUp, ChevronRight, Clock, Calendar } from 'lucide-react';
-import { listAppointmentsApi, listAvailableSchedulesApi, listClassesApi } from '../../api/backend';
-import type { Appointment, Schedule, Class as ClassT } from '../../types';
-import { formatDateBR, formatWeekday } from '../../utils/date';
+import { atalhosDe } from '../../components/BottomNav';
+import { Calendario } from '../../components/Marca';
+import { listAppointmentsApi, listAvailableSchedulesApi } from '../../api/backend';
+import { getSubscriptionApi } from '../../api/auth';
+import type { Appointment, Schedule, SubscriptionInfo } from '../../types';
+import { dateToISO, formatDateBR, formatWeekday, todayISO, WEEKDAYS } from '../../utils/date';
 import { useAuth } from '../../contexts/AuthContext';
 
-const Stat: React.FC<{ icon: React.ReactNode; label: string; value: React.ReactNode; tone?: 'primary' | 'success' | 'neutral' }> = ({
-  icon, label, value, tone = 'neutral',
-}) => {
-  const tones: Record<string, string> = {
-    primary: 'bg-primary/10 text-primary',
-    success: 'bg-success/10 text-success',
-    neutral: 'bg-bg-elev text-primary',
-  };
-  return (
-    <Card variant="default" padding="md">
-      <div className="flex items-center gap-3">
-        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${tones[tone]}`}>
-          {icon}
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-[11px] text-text-muted uppercase tracking-wider font-semibold leading-none">{label}</p>
-          <p className="text-2xl font-extrabold mt-1 tracking-tight">{value}</p>
-        </div>
-      </div>
-    </Card>
-  );
-};
+const diaDe = (a: Appointment) => a.schedule?.date?.slice(0, 10) || '';
+const horaDe = (a: Appointment) => a.schedule?.startTime || '';
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+/** Os 7 dias da semana atual, de segunda a domingo. */
+function semanaAtual(): Date[] {
+  const hoje = new Date();
+  const segunda = hoje.getDate() - ((hoje.getDay() + 6) % 7);
+  return Array.from({ length: 7 }, (_, i) => new Date(hoje.getFullYear(), hoje.getMonth(), segunda + i));
+}
 
 const DashboardPage: React.FC = () => {
   const { user } = useAuth();
-  const [stats, setStats] = useState({
-    todayAppointments: 0,
-    nextWeek: 0,
-    confirmed: 0,
-    activeClasses: 0,
-  });
-  const [nextSchedules, setNextSchedules] = useState<Schedule[]>([]);
-  const [recent, setRecent] = useState<Appointment[]>([]);
-  const [loading, setLoading] = useState(true);
+  const prestador = user?.role === 'user';
+  const [agendamentos, setAgendamentos] = useState<Appointment[]>([]);
+  const [livres, setLivres] = useState<Schedule[] | null>(null);
+  const [assinatura, setAssinatura] = useState<SubscriptionInfo | null>(null);
+  const [estado, setEstado] = useState<'carregando' | 'erro' | 'pronto'>('carregando');
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      try {
-        const [apt, sched, cls] = await Promise.all([
-          listAppointmentsApi(),
-          listAvailableSchedulesApi(),
-          listClassesApi(true),
-        ]);
+  const carregar = useCallback(async () => {
+    setEstado('carregando');
+    const [apt, sched, sub] = await Promise.all([
+      listAppointmentsApi(),
+      listAvailableSchedulesApi(),
+      prestador ? getSubscriptionApi() : null,
+    ]);
+    setAgendamentos((apt.ok && apt.data) || []);
+    setLivres((sched.ok && sched.data) || null);
+    setAssinatura((sub?.ok && sub.data) || null);
+    setEstado(apt.ok ? 'pronto' : 'erro');
+  }, [prestador]);
+  useEffect(() => { carregar(); }, [carregar]);
 
-        const today = new Date().toISOString().slice(0, 10);
-        const in7 = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const hoje = todayISO();
+  const agora = new Date().toTimeString().slice(0, 5);
+  const pronto = estado === 'pronto';
+  const valor = (n: number) => (pronto ? n : '–');
 
-        if (!cancelled) {
-          setStats({
-            todayAppointments: apt.ok && apt.data ? apt.data.filter((a) => a.schedule?.date?.slice(0, 10) === today).length : 0,
-            nextWeek: apt.ok && apt.data ? apt.data.filter((a) => {
-              const d = a.schedule?.date?.slice(0, 10);
-              return !!d && d >= today && d <= in7 && a.status === 'confirmed';
-            }).length : 0,
-            confirmed: apt.ok && apt.data ? apt.data.filter((a) => a.status === 'confirmed').length : 0,
-            activeClasses: cls.ok && cls.data ? cls.data.filter((c) => c.active).length : 0,
-          });
-          setNextSchedules(sched.ok && sched.data ? sched.data.slice(0, 5) : []);
-          setRecent(apt.ok && apt.data ? apt.data.slice(0, 5) : []);
-        }
-      } catch (err) {
-        console.error('Dashboard load failed', err);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const ativos = agendamentos.filter((a) => a.status !== 'cancelled');
+  const deHoje = ativos.filter((a) => diaDe(a) === hoje);
+  const proximos = ativos
+    .filter((a) => a.status === 'pending' || a.status === 'confirmed')
+    .filter((a) => diaDe(a) > hoje || (diaDe(a) === hoje && horaDe(a) >= agora))
+    .sort((a, b) => (diaDe(a) + horaDe(a)).localeCompare(diaDe(b) + horaDe(b)));
+  const proximo = proximos[0];
+  const aConfirmar = proximos.filter((a) => a.status === 'pending').length;
+  const vagasHoje = livres
+    ?.filter((s) => s.date.slice(0, 10) === hoje && s.startTime >= agora)
+    .reduce((soma, s) => soma + Math.max(0, s.capacity - (s.booked || 0)), 0);
+
+  const quando = (a: Appointment) => (diaDe(a) === hoje ? `às ${horaDe(a)}` : `${formatDateBR(diaDe(a)).slice(0, 5)} às ${horaDe(a)}`);
+  const resumo = estado === 'carregando' ? 'Carregando sua agenda'
+    : estado === 'erro' ? 'Agenda fora do ar'
+    : proximo ? `Próximo ${quando(proximo)}, com ${proximo.student?.name?.split(' ')[0] || 'cliente'}`
+    : 'Nenhum horário marcado daqui para a frente';
+
+  const avisoAssinatura = assinatura && (!assinatura.valid
+    ? 'Sua assinatura não está ativa.'
+    : assinatura.daysRemaining <= 5 ? `Sua assinatura vence em ${plural(assinatura.daysRemaining, 'dia', 'dias')}.` : '');
 
   return (
-    <AppLayout variant="admin" showLogout>
-      <div className="w-full px-4 pt-4 pb-4 flex flex-col gap-4">
-        <div>
-          <p className="text-text-muted text-sm">Olá,</p>
-          <h2 className="text-2xl font-extrabold tracking-tight -mt-0.5">
-            {user?.name?.split(' ')[0] || 'Admin'} 👋
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Stat icon={<CalendarCheck className="w-5 h-5" />} label="Hoje" value={stats.todayAppointments} tone="primary" />
-          <Stat icon={<TrendingUp className="w-5 h-5" />} label="Próximos 7 dias" value={stats.nextWeek} tone="success" />
-          <Stat icon={<Users className="w-5 h-5" />} label="Confirmados" value={stats.confirmed} />
-          <Stat icon={<BookOpen className="w-5 h-5" />} label="Serviços ativos" value={stats.activeClasses} tone="success" />
-        </div>
-
-        <Card variant="elevated" padding="md">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h3 className="font-bold">Próximos horários</h3>
-              <p className="text-xs text-text-muted">Disponíveis para agendamento</p>
-            </div>
-            <ChevronRight className="w-5 h-5 text-text-muted" />
+    <AppLayout variant="admin" showLogout wide>
+      <div className="ag-inicio">
+        <section className="ag-topo">
+          <div className="ag-topo-texto">
+            <p>Olá, {user?.name?.split(' ')[0] || 'Admin'}</p>
+            <h1><small>Agenda de hoje</small>{pronto ? plural(deHoje.length, 'horário', 'horários') : '–'}</h1>
+            <p>{resumo}</p>
           </div>
-          {loading ? (
-            <p className="text-sm text-text-dim">Carregando...</p>
-          ) : nextSchedules.length === 0 ? (
-            <p className="text-sm text-text-muted">Nenhum horário cadastrado.</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {nextSchedules.map((s) => (
-                <div
-                  key={s.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-xl bg-bg border border-border"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                      <Clock className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm truncate">{s.class?.name}</p>
-                      <p className="text-xs text-text-dim capitalize">{formatWeekday(s.date)}, {formatDateBR(s.date)}</p>
-                    </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="font-bold text-primary">{s.startTime}</p>
-                    <p className="text-[10.5px] text-text-muted">{s.capacity - (s.booked || 0)} vaga(s)</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
+          <Calendario />
+          <Link to="/agendar" className="ag-acao"><CalendarPlus size={22} />Novo agendamento</Link>
+        </section>
 
-        <Card variant="default" padding="md">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h3 className="font-bold">Agendamentos recentes</h3>
-              <p className="text-xs text-text-muted">Últimos cadastrados</p>
-            </div>
-            <ChevronRight className="w-5 h-5 text-text-muted" />
+        {estado === 'erro' && (
+          <div className="ag-aviso" role="alert">
+            Não deu para carregar seus agendamentos.
+            <button type="button" onClick={carregar}>Tentar de novo</button>
           </div>
-          {loading ? (
-            <p className="text-sm text-text-dim">Carregando...</p>
-          ) : recent.length === 0 ? (
-            <p className="text-sm text-text-muted">Ainda sem agendamentos.</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {recent.map((a) => (
-                <div key={a.id} className="p-3 rounded-xl bg-bg-elev border border-border/70">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm truncate">{a.student?.name}</p>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-text-muted">
-                        <Calendar className="w-3 h-3" />
-                        <span>
-                          {a.schedule?.date ? formatDateBR(a.schedule.date) : '—'} • {a.schedule?.startTime || '—'}
-                        </span>
-                      </div>
+        )}
+        {avisoAssinatura && (
+          <div className="ag-aviso">{avisoAssinatura}<Link to="/assinatura">Ver assinatura</Link></div>
+        )}
+
+        <nav className="ag-atalhos" aria-label="Atalhos">
+          {atalhosDe(prestador ? 'user' : 'admin').map(({ to, label, Icon }) => (
+            <Link key={to} to={to}><i><Icon size={27} /></i>{label}</Link>
+          ))}
+        </nav>
+
+        <dl className="ag-numeros">
+          <div><dt>Confirmados hoje</dt><dd>{valor(deHoje.filter((a) => a.status === 'confirmed').length)}</dd></div>
+          <div><dt>A confirmar</dt><dd>{valor(aConfirmar)}</dd></div>
+          <div><dt>Vagas hoje</dt><dd>{vagasHoje ?? '–'}</dd></div>
+        </dl>
+
+        <div className="ag-blocos">
+          <section className="ag-cartao">
+            <h2>Próximos horários</h2>
+            {!pronto ? (
+              <p className="ag-vazio">{estado === 'erro' ? 'Sem dados no momento.' : 'Carregando...'}</p>
+            ) : proximos.length === 0 ? (
+              <p className="ag-vazio">Quando um cliente marcar, aparece aqui.</p>
+            ) : (
+              <ul className="ag-lista">
+                {proximos.slice(0, 5).map((a) => (
+                  <li key={a.id}>
+                    <i><Clock size={21} /></i>
+                    <div>
+                      <b>{horaDe(a)} · {a.student?.name || 'Cliente'}</b>
+                      <small>
+                        {diaDe(a) === hoje ? 'Hoje' : `${formatWeekday(diaDe(a))}, ${formatDateBR(diaDe(a)).slice(0, 5)}`}
+                        {a.schedule?.class?.name && ` · ${a.schedule.class.name}`}
+                      </small>
                     </div>
-                    <Badge variant={statusBadgeVariant[a.status] || 'neutral'}>
-                      {statusLabel[a.status] || a.status}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
+                    <Badge variant={statusBadgeVariant[a.status] || 'neutral'}>{statusLabel[a.status] || a.status}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link to="/agendamentos" className="ag-link">Ver agenda completa <ArrowRight size={18} /></Link>
+          </section>
+
+          <section className="ag-cartao">
+            <h2>Sua semana</h2>
+            <ul className="ag-semana">
+              {semanaAtual().map((d) => {
+                const iso = dateToISO(d);
+                const n = ativos.filter((a) => diaDe(a) === iso).length;
+                return (
+                  <li key={iso} className={iso === hoje ? 'hoje' : undefined} aria-label={`${formatDateBR(iso)}: ${plural(n, 'agendamento', 'agendamentos')}`}>
+                    <small>{WEEKDAYS[d.getDay()]}</small>
+                    <b>{d.getDate()}</b>
+                    <small>{pronto && n ? n : '–'}</small>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </div>
       </div>
     </AppLayout>
   );

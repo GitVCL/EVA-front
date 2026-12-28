@@ -3,7 +3,7 @@
  * - Estaticos (mesma origem, exceto /api): cache-first.
  * - Requisicoes /api e de outras origens (backend/auth) nunca sao cacheadas.
  */
-const CACHE = 'agendapp-v1';
+const CACHE = 'agendapp-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/pwa-192x192.png', '/pwa-512x512.png'];
 
 self.addEventListener('install', (event) => {

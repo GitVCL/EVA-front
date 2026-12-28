@@ -7,13 +7,13 @@ import Input from '../../components/Input';
 import Badge from '../../components/Badge';
 import { useToast } from '../../components/Toast';
 import {
-  Loader2, Calendar, Clock, User, Phone, Mail, QrCode, Copy, Check, CalendarCheck, AlertTriangle, ArrowLeft, Sparkles,
+  Loader2, Calendar, Clock, User, Phone, Mail, QrCode, Copy, Check, CalendarCheck, AlertTriangle, ArrowLeft, Sparkles, MessageCircle,
 } from 'lucide-react';
 import { createAppointmentApi, getPublicProviderApi } from '../../api/backend';
 import type { PublicProvider } from '../../types';
 import { formatDateBR, formatWeekday } from '../../utils/date';
 import { formatBRL } from '../../utils/currency';
-import { formatPhone } from '../../utils/phone';
+import { formatPhone, whatsappNumber } from '../../utils/phone';
 
 type Step = 'list' | 'form' | 'done';
 
@@ -24,6 +24,7 @@ const PublicProviderPage: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
   const [step, setStep] = useState<Step>('list');
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [providerWhatsApp, setProviderWhatsApp] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', phone: '', email: '' });
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -81,7 +82,16 @@ const PublicProviderPage: React.FC = () => {
       showToast(res.error || 'Não foi possível solicitar o agendamento', 'error');
       return;
     }
+    setProviderWhatsApp(whatsappNumber(res.data?.provider?.phone));
     setStep('done');
+  };
+
+  const sendWhatsApp = () => {
+    if (!selected || !providerWhatsApp) return;
+    const text = encodeURIComponent(
+      `Olá! Sou ${form.name.trim()}. Acabei de pedir um horário para ${selected.className}, dia ${formatDateBR(selected.date)} às ${selected.startTime}.`
+    );
+    window.open(`https://wa.me/${providerWhatsApp}?text=${text}`, '_blank');
   };
 
   const copyPix = async () => {
@@ -315,6 +325,12 @@ const PublicProviderPage: React.FC = () => {
             </Card>
 
             {pixBlock}
+
+            {providerWhatsApp && (
+              <Button variant="secondary" size="lg" fullWidth iconLeft={<MessageCircle className="w-5 h-5" />} onClick={sendWhatsApp}>
+                Falar no WhatsApp
+              </Button>
+            )}
           </>
         )}
       </div>

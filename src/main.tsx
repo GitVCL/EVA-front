@@ -7,6 +7,7 @@ import { BookingProvider } from './contexts/BookingContext';
 import { ToastProvider } from './components/Toast';
 import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
+import './nuvuria.css';
 
 // Registra o Service Worker (somente em producao) para habilitar o app instalavel.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

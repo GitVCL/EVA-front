@@ -41,7 +41,7 @@ export const Input: React.FC<InputProps> = ({
       )}
       <div
         className={`
-          flex items-center h-12 px-3.5 rounded-2xl
+          ag-campo flex items-center h-12 px-3.5 rounded-2xl
           bg-bg-card border ${variantClass}
           transition-all duration-150 focus-within:bg-bg-elev
         `}
